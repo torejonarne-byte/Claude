@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNBLOCKER — Web Proxy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --fg: #ffffff;
+      --accent: #00ff41;
+      --accent-dim: #00cc33;
+      --border: #1a1a1a;
+      --input-bg: #111111;
+      --error: #ff4444;
+      --warning: #ffaa00;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'IBM Plex Mono', monospace;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 50px 50px;
+      opacity: 0.3;
+      z-index: -1;
+      animation: gridMove 20s linear infinite;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      margin-bottom: 4rem;
+      animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      font-weight: 600;
+    }
+
+    .warning-banner {
+      background: var(--warning);
+      color: var(--bg);
+      padding: 0.75rem 1.5rem;
+      margin-bottom: 2rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-align: center;
+      border-left: 4px solid var(--bg);
+      animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .input-section {
+      margin-bottom: 3rem;
+      animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0;
+      border: 2px solid var(--accent);
+      background: var(--input-bg);
+      overflow: hidden;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 1.25rem 1.5rem;
+      background: transparent;
+      border: none;
+      color: var(--fg);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"]::placeholder {
+      color: #666;
+    }
+
+    button {
+      padding: 1.25rem 2.5rem;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button:hover {
+      background: var(--accent-dim);
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    button:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .status {
+      margin-top: 1rem;
+      padding: 1rem 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-left: 4px solid;
+      animation: slideIn 0.3s ease;
+    }
+
+    .status.loading {
+      background: rgba(0, 255, 65, 0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .status.error {
+      background: rgba(255, 68, 68, 0.1);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .status.success {
+      background: rgba(0, 255, 65, 0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .viewer {
+      border: 2px solid var(--border);
+      background: var(--input-bg);
+      min-height: 500px;
+      display: none;
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .viewer.active {
+      display: block;
+    }
+
+    .viewer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 2px solid var(--border);
+      background: rgba(0, 255, 65, 0.05);
+    }
+
+    .viewer-url {
+      font-size: 0.875rem;
+      color: var(--accent);
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .close-btn:hover {
+      background: var(--error);
+      border-color: var(--error);
+      color: var(--fg);
+    }
+
+    .viewer-content {
+      padding: 1.5rem;
+      max-height: 70vh;
+      overflow: auto;
+    }
+
+    .viewer-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+      background: white;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 4rem;
+    }
+
+    .feature {
+      padding: 2rem;
+      border: 2px solid var(--border);
+      background: var(--input-bg);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .feature:nth-child(1) { animation-delay: 0.5s; }
+    .feature:nth-child(2) { animation-delay: 0.6s; }
+    .feature:nth-child(3) { animation-delay: 0.7s; }
+
+    .feature:hover {
+      border-color: var(--accent);
+      transform: translateY(-5px);
+      box-shadow: 0 10px 40px rgba(0, 255, 65, 0.2);
+    }
+
+    .feature-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .feature p {
+      color: #999;
+      line-height: 1.6;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 6rem;
+      padding: 2rem 0;
+      text-align: center;
+      color: #666;
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--accent);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 3rem;
+      }
+
+      .input-group {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .features {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>UNBLOCKER</h1>
+      <p class="subtitle">Web Proxy System</p>
+    </header>
+
+    <div class="warning-banner">
+      ⚠️ FOR EDUCATIONAL PURPOSES ONLY — Use responsibly and respect website terms of service
+    </div>
+
+    <div class="input-section">
+      <div class="input-group">
+        <input 
+          type="text" 
+          id="urlInput" 
+          placeholder="Enter URL to unblock (e.g., example.com or https://example.com)"
+          autocomplete="off"
+        />
+        <button id="goBtn">GO</button>
+      </div>
+      <div id="status"></div>
+    </div>
+
+    <div class="viewer" id="viewer">
+      <div class="viewer-header">
+        <div class="viewer-url" id="currentUrl"></div>
+        <button class="close-btn" id="closeBtn">✕ CLOSE</button>
+      </div>
+      <div class="viewer-content" id="viewerContent"></div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">🔓</div>
+        <h3>Bypass Blocks</h3>
+        <p>Access websites that are restricted or blocked in your region through our proxy infrastructure.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🛡️</div>
+        <h3>Privacy Layer</h3>
+        <p>Your requests are routed through our servers, hiding your IP address from the target website.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <h3>Fast & Simple</h3>
+        <p>No configuration needed. Just enter a URL and go. Works instantly with most websites.</p>
+      </div>
+    </div>
+
+    <footer>
+      <p>Built with Node.js + Express | Deploy anywhere</p>
+    </footer>
+  </div>
+
+  <script>
+    const urlInput = document.getElementById('urlInput');
+    const goBtn = document.getElementById('goBtn');
+    const status = document.getElementById('status');
+    const viewer = document.getElementById('viewer');
+    const viewerContent = document.getElementById('viewerContent');
+    const currentUrl = document.getElementById('currentUrl');
+    const closeBtn = document.getElementById('closeBtn');
+
+    let isLoading = false;
+
+    function showStatus(message, type) {
+      status.innerHTML = message;
+      status.className = `status ${type}`;
+      status.style.display = 'block';
+    }
+
+    function hideStatus() {
+      status.style.display = 'none';
+    }
+
+    async function fetchURL(url) {
+      if (isLoading) return;
+      
+      if (!url.trim()) {
+        showStatus('❌ Please enter a URL', 'error');
+        return;
+      }
+
+      isLoading = true;
+      goBtn.disabled = true;
+      showStatus('<span class="spinner"></span> Loading website...', 'loading');
+
+      try {
+        const response = await fetch('/api/proxy', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ url }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to fetch URL');
+        }
+
+        // Display the content
+        currentUrl.textContent = data.url;
+        
+        if (data.contentType.includes('text/html')) {
+          const iframe = document.createElement('iframe');
+          iframe.style.width = '100%';
+          iframe.style.height = '600px';
+          iframe.style.border = 'none';
+          iframe.style.background = 'white';
+          
+          viewerContent.innerHTML = '';
+          viewerContent.appendChild(iframe);
+          
+          const iframeDoc = iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(data.content);
+          iframeDoc.close();
+
+          // Listen for navigation events from the iframe
+          window.addEventListener('message', (event) => {
+            if (event.data.type === 'navigate') {
+              urlInput.value = event.data.url;
+              fetchURL(event.data.url);
+            }
+          });
+        } else {
+          viewerContent.innerHTML = `<pre>${JSON.stringify(data.content, null, 2)}</pre>`;
+        }
+
+        viewer.classList.add('active');
+        hideStatus();
+
+      } catch (error) {
+        showStatus(`❌ Error: ${error.message}`, 'error');
+      } finally {
+        isLoading = false;
+        goBtn.disabled = false;
+      }
+    }
+
+    goBtn.addEventListener('click', () => {
+      fetchURL(urlInput.value);
+    });
+
+    urlInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        fetchURL(urlInput.value);
+      }
+    });
+
+    closeBtn.addEventListener('click', () => {
+      viewer.classList.remove('active');
+      viewerContent.innerHTML = '';
+      urlInput.value = '';
+      hideStatus();
+    });
+  </script>
+</body>
+</html>
